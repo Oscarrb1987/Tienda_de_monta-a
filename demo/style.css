@@ -1,0 +1,272 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #142322;
+  font:
+    16px Arial,
+    sans-serif;
+}
+header,
+.bar,
+nav,
+#bag,
+.brand,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+header,
+footer,
+#catalogo {
+  padding: 0 6vw;
+}
+header {
+  height: 80px;
+}
+.brand {
+  font-weight: 1000;
+  font-size: 27px;
+  letter-spacing: 1px;
+  gap: 9px;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+select,
+input {
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 9px;
+}
+button {
+  font-weight: 600;
+}
+nav button:hover,
+nav [aria-pressed="true"] {
+  color: #b43e14;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+#bag {
+  gap: 9px;
+  padding-right: 0;
+}
+#count {
+  background: #ff632d;
+  border-radius: 50%;
+  min-width: 24px;
+  padding: 5px;
+  font-size: 13px;
+  color: #141919;
+}
+.hero {
+  background:
+    linear-gradient(90deg, #07171bc9, #07171b85 34%, transparent 76%),
+    url(neve-hd.webp) 50% 15% / cover;
+  color: white;
+  padding: clamp(54px, 5vw, 95px) 6vw;
+}
+small {
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+.hero small:before {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  border-top: 3px solid #ff652e;
+  vertical-align: middle;
+  margin-right: 13px;
+}
+h1 {
+  font-size: clamp(54px, 6.6vw, 112px);
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  margin: 25px 0 18px;
+}
+p {
+  line-height: 1.55;
+}
+.hero p {
+  font-size: 19px;
+  margin: 0 0 29px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  background: #ff692f;
+  color: #151c19;
+  font-weight: bold;
+  padding: 16px 23px;
+  border-radius: 6px;
+  min-height: 53px;
+}
+.cta span {
+  font-size: 23px;
+  line-height: 18px;
+}
+.cta:hover {
+  background: #ff8857;
+}
+.bar {
+  margin: 46px 0 25px;
+}
+h2 {
+  font-size: clamp(26px, 3vw, 44px);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+select,
+input,
+.qty {
+  border: 1px solid #ccd0cd;
+  border-radius: 6px;
+}
+select {
+  font-size: 14px;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+.card {
+  text-align: left;
+  padding: 0;
+  line-height: 1.5;
+  font-size: 17px;
+}
+.pic {
+  display: block;
+  background: url(equipo.png) 0 0/200% 200%;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  margin-bottom: 17px;
+  transition: filter 0.25s;
+}
+.i2 {
+  background-position: 100% 0;
+}
+.i3 {
+  background-position: 0 100%;
+}
+.i4 {
+  background-position: 100% 100%;
+}
+.card:hover .pic {
+  filter: brightness(0.93);
+}
+.card small {
+  display: block;
+  text-transform: uppercase;
+  color: #596261;
+  font-size: 10px;
+}
+.price {
+  display: block;
+  font-weight: 400;
+}
+footer {
+  padding-block: 32px;
+  margin-top: 55px;
+  background: #152727;
+  color: white;
+  font-size: 14px;
+}
+dialog {
+  border: none;
+  border-radius: 14px;
+  width: min(450px, 94%);
+  padding: 30px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #07171b99;
+}
+#close {
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  font-size: 26px;
+}
+dialog .pic {
+  width: 53%;
+  margin: auto auto 20px;
+}
+dialog h2 {
+  font-size: 29px;
+  margin-right: 20px;
+}
+dialog .cta,
+input {
+  width: 100%;
+  margin-top: 13px;
+}
+.row {
+  margin: 19px 0;
+}
+.qty {
+  white-space: nowrap;
+}
+input {
+  cursor: text;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+[role="alert"] {
+  color: #9e291c;
+}
+@media (max-width: 800px) {
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    gap: 4px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    gap: 0;
+    font-size: 14px;
+    padding-bottom: 7px;
+  }
+  nav button {
+    padding-inline: 3px;
+  }
+  #grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+  }
+  .hero {
+    background-position: 84% center;
+    background-image:
+      linear-gradient(90deg, #07171bcc, #07171b80 52%, transparent), url(neve-hd.webp);
+  }
+  .hero p {
+    font-size: 16px;
+    max-width: 210px;
+  }
+  .card {
+    font-size: 15px;
+  }
+  .bar {
+    margin: 32px 0 20px;
+  }
+  select {
+    max-width: 43%;
+  }
+}

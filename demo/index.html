@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Cumio · Equipamiento de montaña</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <a class="brand" href="./"
+      ><svg width="48" height="36" viewBox="0 0 48 36" fill="currentColor">
+        <path
+          d="M0 32 19 2l8 13-4 6-4-7L8 32zm15 0L32 6l16 26H30l-4-6h10l-4-7-9 13z"
+        /></svg
+      >CUMIO</a
+    >
+    <nav>
+      <button data-cat="">Todo</button><button data-cat="Ropa">Ropa</button
+      ><button data-cat="Calzado">Calzado</button
+      ><button data-cat="Mochilas">Mochilas</button>
+    </nav>
+    <button id="bag">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+      >
+        <path d="M4 7h16l1 14H3L4 7ZM9 10V5a3 3 0 0 1 6 0v5" /></svg
+      >Cesta <b id="count">0</b>
+    </button>
+  </header>
+  <main>
+    <section class="hero">
+      <small>MONTAÑA &nbsp; / &nbsp; GALICIA</small>
+      <h1>Más allá<br />del camino.</h1>
+      <p>Equipo técnico para tu próxima ruta.</p>
+      <a href="#catalogo" class="cta">Explorar colección <span>↓</span></a>
+    </section>
+    <section id="catalogo">
+      <div class="bar">
+        <h2 id="title">La colección</h2>
+        <select aria-label="Ordenar por" id="sort">
+          <option value="0">Destacados</option>
+          <option value="1">Menor precio</option>
+          <option value="-1">Mayor precio</option>
+        </select>
+      </div>
+      <div id="grid">Cargando catálogo…</div>
+    </section>
+  </main>
+  <footer>
+    CUMIO &nbsp; / &nbsp; Proyecto educativo · Pedidos simulados sin cobro ni
+    envío
+  </footer>
+  <dialog aria-labelledby="heading">
+    <button id="close" aria-label="Cerrar">×</button>
+    <section id="panel"></section>
+  </dialog>
+  <script src="app.js"></script>
+</html>
