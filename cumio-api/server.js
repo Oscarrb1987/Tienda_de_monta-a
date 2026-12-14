@@ -65,6 +65,7 @@ const files = new Map([
   ["/", "text/html"],
   ["/style.css", "text/css"],
   ["/app.js", "text/javascript"],
+  ["/tienda.js", "text/javascript"],
   ["/neve-hd.webp", "image/webp"],
   ["/equipo.png", "image/png"],
 ]);
@@ -95,7 +96,7 @@ const server = http.createServer(async (req, res) => {
         ).rows,
       );
     if (req.method === "POST" && req.url === "/api/pedidos") {
-      if (req.headers["content-type"] !== "application/json")
+      if (req.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase() !== "application/json")
         return json(415, { error: "Se requiere JSON" });
       let body = "";
       req.setEncoding("utf8");
@@ -118,4 +119,4 @@ const server = http.createServer(async (req, res) => {
 });
 if (require.main === module)
   server.listen(3000, "127.0.0.1", () => console.log("http://127.0.0.1:3000"));
-module.exports = { validar };
+module.exports = { validar, server };

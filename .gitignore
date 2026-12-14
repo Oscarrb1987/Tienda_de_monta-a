@@ -13,6 +13,9 @@ npm-debug.log*
 # Copias de seguridad de bases de datos
 *.backup
 *.dump
+*.dpapi
+*.cumio
+informe-ARA-*.json
 
 # Archivos del sistema operativo
 .DS_Store

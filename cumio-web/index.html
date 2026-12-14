@@ -42,13 +42,16 @@
     <section id="catalogo">
       <div class="bar">
         <h2 id="title">La colección</h2>
+        <label class="search">Buscar por nombre
+          <input id="search" type="search" placeholder="Chaqueta, botas…" autocomplete="off" />
+        </label>
         <select aria-label="Ordenar por" id="sort">
           <option value="0">Destacados</option>
           <option value="1">Menor precio</option>
           <option value="-1">Mayor precio</option>
         </select>
       </div>
-      <div id="grid">Cargando catálogo…</div>
+      <div id="grid" aria-live="polite">Cargando catálogo…</div>
     </section>
   </main>
   <footer>
@@ -59,5 +62,6 @@
     <button id="close" aria-label="Cerrar">×</button>
     <section id="panel"></section>
   </dialog>
+  <script src="tienda.js"></script>
   <script src="app.js"></script>
 </html>
