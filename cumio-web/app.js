@@ -5,11 +5,11 @@ const dialog = $("dialog"),
   panel = $("#panel");
 let products = [],
   category = "",
-  cart = JSON.parse(localStorage.getItem("cumio") || "{}");
+  cart = Cumio.leerCesta(localStorage);
 const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const photo = (p) => '<span class="pic i' + p.id + '"></span>';
 function save() {
-  localStorage.setItem("cumio", JSON.stringify(cart));
+  Cumio.guardarCesta(localStorage, cart);
   $("#count").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
 }
 function render() {
@@ -19,8 +19,9 @@ function render() {
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === category));
   const grid = $("#grid");
   grid.replaceChildren();
-  products
-    .filter((p) => !category || p.categoria === category)
+  const matches = Cumio.filtrar(products, category, $("#search").value);
+  if (!matches.length) grid.textContent = "No hay productos que coincidan con tu búsqueda.";
+  matches
     .sort((a, b) => (a.precio - b.precio) * $("#sort").value)
     .forEach((p) => {
       const b = document.createElement("button");
@@ -44,7 +45,7 @@ function show(html) {
   dialog.scrollTop = 0;
 }
 function remaining(v) {
-  return Math.min(v.stock, 10) - (cart[v.id] || 0);
+  return Cumio.disponibles(v, cart);
 }
 function detail(p) {
   show(
@@ -65,15 +66,29 @@ function detail(p) {
             (remaining(v) <= 0 ? "disabled" : "") +
             ">" +
             esc(v.talla) +
-            (v.stock ? " · " + v.stock + " disponibles" : " · Agotada") +
+            " · " + Cumio.etiquetaStock(v.stock) +
             "</option>",
         )
         .join("") +
       '</select></label><button class="cta" id="add">Añadir a la cesta</button>',
   );
-  $("#add").disabled = !p.variantes.some((v) => remaining(v) > 0);
+  const size = $("#size"), add = $("#add");
+  size.value = String(p.variantes.find(v => remaining(v) > 0)?.id || "");
+  const updateAvailability = () => {
+    const selected = p.variantes.find(v => String(v.id) === size.value);
+    add.disabled = !selected || remaining(selected) <= 0;
+    $("#stock-note").textContent = selected ? Cumio.etiquetaStock(selected.stock) : "Todas las tallas están agotadas o ya están en tu cesta.";
+  };
+  const note = document.createElement("p");
+  note.id = "stock-note";
+  note.setAttribute("role", "status");
+  size.closest("label").after(note);
+  size.onchange = updateAvailability;
+  updateAvailability();
   $("#add").onclick = () => {
     const id = $("#size").value;
+    const selected = p.variantes.find(v => String(v.id) === id);
+    if (!selected || remaining(selected) <= 0) return;
     cart[id] = (cart[id] || 0) + 1;
     save();
     basket();
@@ -133,6 +148,7 @@ function basket() {
   );
   $("form").onsubmit = async (e) => {
     e.preventDefault();
+    if (invalid || !items.length) return;
     const email = $("input").value;
     dialog.querySelectorAll("button").forEach((b) => (b.disabled = true));
     dialog.oncancel = (e) => e.preventDefault();
@@ -176,6 +192,7 @@ async function load() {
     const r = await fetch("/api/productos");
     if (!r.ok) throw Error();
     products = await r.json();
+    cart = Cumio.limpiarCesta(cart, products);
     render();
     save();
     $("#bag").disabled = false;
@@ -187,6 +204,7 @@ async function load() {
 $("#close").onclick = () => dialog.close();
 $("#bag").onclick = basket;
 $("#sort").onchange = render;
+$("#search").oninput = render;
 document.querySelectorAll("nav button").forEach(
   (b) =>
     (b.onclick = () => {
