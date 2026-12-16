@@ -117,6 +117,17 @@ const server = http.createServer(async (req, res) => {
     json(500, { error: "Servicio no disponible" });
   }
 });
-if (require.main === module)
-  server.listen(3000, "127.0.0.1", () => console.log("http://127.0.0.1:3000"));
+if (require.main === module) {
+  const HOST = process.env.HOST || "127.0.0.1";
+  const PORT = Number(process.env.PORT || 3000);
+
+  if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+    throw new Error("Puerto de servidor no válido");
+  }
+
+  server.listen(PORT, HOST, () => {
+    console.log(`Servidor CUMIO iniciado en http://${HOST}:${PORT}`);
+  });
+}
+
 module.exports = { validar, server };
