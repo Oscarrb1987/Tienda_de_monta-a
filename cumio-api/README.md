@@ -1,36 +1,51 @@
-# Cumio · Guía de inicio
+# CUMIO · API
 
-Proyecto educativo para una demostración ARA. Usa productos ficticios y pedidos de prueba. No procesa pagos ni envíos.
+Servidor Node.js que entrega la interfaz y una API HTTP para catálogo,
+existencias y pedidos. Utiliza PostgreSQL mediante `pg`, consultas parametrizadas
+y una transacción por pedido. Los importes se expresan en céntimos.
 
-## Arranque en VS Code
+## Arranque local
 
-1. Instala Node.js 24 con npm, PostgreSQL local (servidor iniciado) y DBeaver. Git y GitHub CLI solo son necesarios para trabajar con GitHub.
-2. Mantén cumio-web y cumio-api como carpetas hermanas. Abre Cumio.code-workspace o la carpeta que contiene ambos repositorios.
-3. En una terminal situada en cumio-api, ejecuta `npm ci`. Duplica .env.example como .env en esa misma carpeta. Sustituye la contraseña y ajusta usuario, servidor y puerto según tu PostgreSQL. Mantén PGDATABASE=cumio. Elige un servidor de pruebas donde el nombre cumio esté libre. Usa una cuenta con permiso para crear bases de datos la primera vez. Nunca subas .env.
-4. Ejecuta `npm run setup`. Crea la base cumio si falta y aplica sql/01.sql. Repetirlo conserva los pedidos y no repone el stock. Si tu usuario no tiene CREATEDB, pide una base vacía cumio con permisos de creación en public y conexión a postgres.
-5. Ejecuta `npm test` y luego `npm start`. Abre [la tienda](http://127.0.0.1:3000). Para detenerla pulsa Ctrl+C. En las siguientes sesiones basta con iniciar PostgreSQL y ejecutar `npm start`.
-6. En DBeaver crea una conexión PostgreSQL al mismo servidor (por defecto 127.0.0.1, puerto 5432), base cumio y las credenciales de .env. Prueba la conexión, acepta el controlador si se solicita y abre el esquema public. Refresca las tablas y abre sql/02_demo.sql en un editor asociado a cumio.
+Consultar la [instalación en el README principal](../README.md#instalación-local).
+Se requieren Node.js 24, npm y PostgreSQL. Desde esta carpeta, instalar con
+`npm.cmd ci`, copiar `.env.example` a `.env` y editar la configuración en privado.
+`npm.cmd run setup` se reserva para una instalación nueva y aislada; crea la
+base `cumio` si falta y aplica `sql/01.sql`. No es una migración ni un mecanismo
+de recuperación. Una actualización de aplicación no necesita ejecutar setup.
 
-Si PowerShell bloquea npm.ps1, usa npm.cmd. Ante ECONNREFUSED comprueba el servicio y el puerto. Si la web da error pero la API funciona, comprueba los nombres y ubicación de las dos carpetas.
+`npm.cmd start` sirve la tienda en `http://127.0.0.1:3000` por defecto. `HOST` y
+`PORT` permiten ajustar la escucha; Docker configura la interfaz interna y
+publica el acceso únicamente en loopback del equipo.
 
-## Guion de defensa de cinco minutos
+## Contrato HTTP
 
-| Tiempo | Acción | Qué explicar |
-|---|---|---|
-| 0–1 | Abre ambos repositorios en VS Code y muestra git log --oneline en cada uno. | Separación de la interfaz y la lógica de negocio. Un servidor local entrega ambas para simplificar el despliegue. |
-| 1–2 | Muestra las cuatro tablas en el diagrama de DBeaver. Ejecuta la primera consulta. | Un producto tiene varias variantes. Una variante tiene stock propio. Un pedido tiene líneas que apuntan a variantes. La clave compuesta evita duplicarlas. |
-| 2–3 | Filtra Ropa, selecciona Trevinca S y añade dos unidades. Recarga y abre la cesta. | El navegador conserva la cesta. Al confirmar con ruta@example.com, la API recibe identificadores y cantidades. El precio procede del servidor. |
-| 3–4 | Busca el pedido en las dos últimas consultas y vuelve a consultar el stock. | En una base nueva quedan 3 unidades de S y el total es 299,80 €. El precio histórico se almacena en céntimos en linea. La vista resumen calcula el total. |
-| 4–5 | Muestra las pruebas y la transacción en server.js. | El UPDATE condicionado evita vender más unidades de las disponibles. Un fallo revierte cabecera, líneas y descuentos. Las variantes se actualizan por orden de identificador para reducir bloqueos mutuos. |
+| Endpoint | Respuesta |
+|---|---|
+| `GET /api/productos` | 200 con productos, variantes y stock |
+| `GET /api/health` | 200 con status, database, version y uptime; 503 si falla `SELECT 1` |
+| `POST /api/pedidos` | 201 con id y total; 400 ante datos inválidos; 409 si falta stock |
 
-## Prueba de conflicto
+Las respuestas JSON declaran `charset=utf-8` y `Cache-Control: no-store`.
+Un pedido recibe un correo ficticio y elementos como:
 
-En dos navegadores independientes añade las botas de talla 42 a ambas cestas antes de confirmar. En una base nueva solo queda una unidad. Confirma la primera compra y después la segunda. La segunda recibe HTTP 409. Comprueba en DBeaver que solo se añadió un pedido. Los números de secuencia pueden saltar tras una reversión.
+```json
+{"email":"ruta@example.com","items":[{"id":11,"cantidad":2}]}
+```
 
-## Contrato y alcance
+Aunque no se procesa un pago, el POST guarda el pedido y reduce existencias.
+No utilizarlo como sonda de monitorización ni probarlo contra la base activa.
+Los precios proceden del servidor y los cambios de cabecera, líneas y stock se
+revierten juntos si la transacción falla.
 
-- GET /api/productos devuelve productos, variantes y stock.
-- POST /api/pedidos recibe JSON como `{"email":"ruta@example.com","items":[{"id":11,"cantidad":2}]}`. Responde 201 con id y total en céntimos, 400 ante datos inválidos y 409 si falta stock.
-- npm test cubre validaciones sin requerir servidor. Para verificar la integración utiliza el guion anterior.
-- El servidor escucha en la interfaz local. Para explotación comercial quedarían autenticación, permisos mínimos de base de datos, protección de datos, pagos, idempotencia, envíos y operación segura.
-- La correspondencia oficial con unidades de competencia requiere los códigos concretos de la convocatoria. Prepara tus propias evidencias, documenta las adaptaciones y explica el uso de asistencia de IA.
+## Pruebas y operación
+
+`npm.cmd test` ejecuta pruebas unitarias y HTTP en un puerto efímero; el
+healthcheck simula PostgreSQL. `npm.cmd run test:browser` utiliza un catálogo y
+respuestas de pedidos ficticios en un servidor temporal. Las suites no necesitan
+modificar una base real. La [guía principal](../README.md#pruebas-automatizadas)
+explica los requisitos del navegador y el uso de `.tmp/`.
+
+Consultar [Docker y operación](../docs/DOCKER.md) para Compose, persistencia,
+actualización selectiva, backup y restauración aislada. El esquema y las
+consultas de inspección están en `sql/`; su ejecución debe revisarse según el
+entorno de destino.

@@ -72,7 +72,7 @@ const files = new Map([
 const server = http.createServer(async (req, res) => {
   function json(code, data) {
     res.writeHead(code, {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
     });
     res.end(JSON.stringify(data));
@@ -86,6 +86,23 @@ const server = http.createServer(async (req, res) => {
       );
       res.writeHead(200, { "Content-Type": files.get(req.url) });
       return res.end(bytes);
+    }
+    // Comprobación de disponibilidad de la aplicación
+    if (req.method === "GET" && req.url === "/api/health") {
+      try {
+        await db.query("SELECT 1");
+        return json(200, {
+          status: "ok",
+          database: "connected",
+          version: require("./package.json").version,
+          uptime: Math.floor(process.uptime()),
+        });
+      } catch {
+        return json(503, {
+          status: "error",
+          database: "unavailable",
+        });
+      }
     }
     if (req.method === "GET" && req.url === "/api/productos")
       return json(
@@ -117,6 +134,17 @@ const server = http.createServer(async (req, res) => {
     json(500, { error: "Servicio no disponible" });
   }
 });
-if (require.main === module)
-  server.listen(3000, "127.0.0.1", () => console.log("http://127.0.0.1:3000"));
+if (require.main === module) {
+  const HOST = process.env.HOST || "127.0.0.1";
+  const PORT = Number(process.env.PORT || 3000);
+
+  if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+    throw new Error("Puerto de servidor no válido");
+  }
+
+  server.listen(PORT, HOST, () => {
+    console.log(`Servidor CUMIO iniciado en http://${HOST}:${PORT}`);
+  });
+}
+
 module.exports = { validar, server };

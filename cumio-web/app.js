@@ -149,7 +149,7 @@ function basket() {
   $("form").onsubmit = async (e) => {
     e.preventDefault();
     if (invalid || !items.length) return;
-    const email = $("input").value;
+    const email = dialog.querySelector('input[type="email"]').value.trim();
     dialog.querySelectorAll("button").forEach((b) => (b.disabled = true));
     dialog.oncancel = (e) => e.preventDefault();
     try {
@@ -162,7 +162,7 @@ function basket() {
       if (!r.ok) {
         await load();
         basket();
-        $("input").value = email;
+        dialog.querySelector('input[type="email"]').value = email;
         $("[role=alert]").textContent = data.error;
         return;
       }
@@ -213,4 +213,18 @@ document.querySelectorAll("nav button").forEach(
       $("#catalogo").scrollIntoView();
     }),
 );
+async function loadVersion() {
+  try {
+    const response = await fetch("/api/health");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (typeof data.version !== "string" || !data.version) return;
+    const version = $("#version");
+    version.textContent = " · v" + data.version;
+    version.hidden = false;
+  } catch {
+    // El catálogo funciona aunque no se pueda consultar la versión.
+  }
+}
+loadVersion();
 load();

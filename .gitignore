@@ -5,6 +5,14 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.docker.example
+
+# Claves privadas y certificados locales
+*.key
+*.pem
+
+# Salida accidental de terminal, conservada solo en este equipo
+/24 y usuario sin privilegios*
 
 # Archivos de registro
 *.log
@@ -29,6 +37,7 @@ desktop.ini
 # Archivos temporales
 *.tmp
 *.temp
+.tmp/
 
 # Cobertura de pruebas
 coverage/

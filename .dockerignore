@@ -1,0 +1,20 @@
+.git
+.tmp/
+.gitignore
+.agents
+.vscode
+demo
+**/node_modules
+**/.env
+**/.env.*
+**/*.log
+**/*.dump
+**/*.backup
+**/*.dpapi
+**/*.cumio
+**/*.key
+**/*.pem
+**/informe-ARA-*.json
+**/coverage
+Instalar-Cumio.cjs
+24 y usuario sin privilegios*

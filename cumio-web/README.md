@@ -1,7 +1,22 @@
-# Cumio · Interfaz
+# CUMIO · Interfaz
 
-Tienda didáctica en español. HTML, CSS y JavaScript sin compilación. La portada se reconstruyó con IA a partir de la fotografía del usuario. Las imágenes de producto se generaron para esta demostración. Las cuatro posiciones de equipo.png corresponden a los productos del 1 al 4.
+Interfaz responsive en español construida con HTML, CSS y JavaScript sin paso
+de compilación. Incluye búsqueda por nombre, categorías, selección de talla,
+estado de stock y cesta persistente en `localStorage`.
 
-Clona cumio-api junto a esta carpeta y sigue su README. Abre http://127.0.0.1:3000 con el servidor iniciado. Abrir el HTML directamente o con Live Server deja las rutas de la API fuera del mismo origen.
+Forma parte del mismo repositorio que `cumio-api/`. Seguir la [guía principal](../README.md)
+y abrir la URL servida por Node.js o Compose. Abrir el HTML directamente o con
+otro servidor no proporciona las rutas de la API en el mismo origen.
 
-La cesta conserva identificadores de variante y cantidades en localStorage. La API calcula el precio y comprueba existencias. Si quieres repetir la prueba, puedes vaciar la cesta con el botón de restar.
+La cesta guarda identificadores y cantidades; la API calcula el precio y
+comprueba las existencias. El formulario selecciona su propio campo de correo,
+independiente del buscador. El footer obtiene la versión mediante `/api/health`
+y omite ese dato si la consulta falla, sin bloquear el catálogo.
+
+Los recursos visuales se generaron o adaptaron con IA. Las cuatro posiciones de
+`equipo.png` corresponden a los productos del 1 al 4. La demo de `demo/` es una
+simulación independiente y no envía pedidos a PostgreSQL.
+
+Las pruebas visuales permanentes se ejecutan desde `cumio-api/` con un servidor
+ficticio. Consultar [el informe de versión](../docs/RELEASE-1.2.0.md) para resultados
+y comprobaciones de accesibilidad y dispositivos todavía pendientes.

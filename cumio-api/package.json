@@ -1,10 +1,10 @@
 {
   "name": "cumio-api",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test test.js mejoras.test.js",
+    "test": "node --test test.js mejoras.test.js health.test.js",
     "start": "node --env-file=.env server.js",
     "setup": "node --env-file=.env setup.js",
     "test:browser": "node --test browser.test.cjs"
