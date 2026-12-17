@@ -213,4 +213,18 @@ document.querySelectorAll("nav button").forEach(
       $("#catalogo").scrollIntoView();
     }),
 );
+async function loadVersion() {
+  try {
+    const response = await fetch("/api/health");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (typeof data.version !== "string" || !data.version) return;
+    const version = $("#version");
+    version.textContent = " · v" + data.version;
+    version.hidden = false;
+  } catch {
+    // El catálogo funciona aunque no se pueda consultar la versión.
+  }
+}
+loadVersion();
 load();

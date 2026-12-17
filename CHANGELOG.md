@@ -1,5 +1,54 @@
 # Historial de CUMIO
 
+## 1.2.0 — 2026-12-17 · Despliegue local completado
+
+Publicación en GitHub pendiente. Esta fecha identifica la aceptación local,
+no una publicación remota ni la creación de una etiqueta Git.
+
+### Funcionalidad y correcciones
+
+- Imagen Docker con Node.js 24 y ejecución como usuario sin privilegios.
+- Compose con PostgreSQL independiente, red y volumen externos, puertos locales
+  y despliegue selectivo de app mediante `--no-deps`.
+- `GET /api/health`: comprueba `SELECT 1`; responde 200 con estado, versión y
+  uptime, o 503 con error genérico cuando PostgreSQL no está disponible.
+- Respuestas JSON con `charset=utf-8` y `Cache-Control: no-store`.
+- Footer con versión obtenida de la API, sin duplicarla en JavaScript; un fallo
+  de esa consulta no bloquea la carga del catálogo.
+- Correo del pedido tomado del campo del diálogo, independiente del buscador.
+- Paquete, lockfile e imagen Compose identificados como 1.2.0.
+
+### Validación y despliegue
+
+- Imagen final construida con Node.js 24.24.0, usuario `node` y UID 1000.
+- 19 comprobaciones unitarias/HTTP superadas con Node.js 24 en un contenedor
+  temporal sin red, incluidos los estados 200/503 de salud con base simulada.
+- Suite de navegador superada: versión dinámica, recuperación de cesta,
+  búsqueda y stock; correo conservado tras un rechazo 409 ficticio.
+- Aceptación adicional sobre la app local en 1365×900 y 390×844: búsqueda,
+  categorías, cesta, formulario, footer 1.2.0 y teclado básico Tab/Enter/Escape.
+  No se enviaron pedidos a la base activa.
+- Actualización exclusiva de app con `--no-deps --no-build`, ambos servicios
+  healthy y HTTP 200 en `/`, `/api/productos` y `/api/health`, con UTF-8 correcto.
+- PostgreSQL conservó exactamente ID y StartedAt; recuentos antes/después de
+  4 productos, 15 variantes, 54 unidades, 1 pedido y 1 línea, sin alteraciones.
+- Imagen anterior conservada para rollback y etiquetas de recuperación previas
+  mantenidas. Sin migraciones, ejecución de setup ni reposición de stock.
+
+### Documentación y límites
+
+- README con arquitectura Full Stack, Mermaid, instalación local y contenedores,
+  pruebas, monitorización, persistencia, backup y versionado.
+- Plantilla `.env.docker.example` publicable; env reales y `.tmp/` excluidos.
+- Guías de instalación desde cero, actualización selectiva y restauración aislada.
+- Pendientes: instalación completa en otro equipo, ensayo de restauración,
+  accesibilidad exhaustiva, dispositivos físicos y otros navegadores.
+- La emulación adicional de 390 px no forma parte de la suite permanente.
+
+Consultar [el informe de versión](docs/RELEASE-1.2.0.md) y
+[la revisión para GitHub](docs/REVISION-GITHUB-1.2.0.md) para el alcance y las
+limitaciones de la evidencia. No se ha publicado una release de 1.2.0.
+
 ## 1.1.0 — 2026-12-14
 
 ### Correctivo
